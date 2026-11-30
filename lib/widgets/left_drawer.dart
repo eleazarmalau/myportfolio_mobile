@@ -6,6 +6,7 @@ import 'package:myportofolio_mobile/screens/login_screen.dart';
 import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:myportofolio_mobile/widgets/auth_guard.dart';
 import 'package:provider/provider.dart';
+import 'package:myportofolio_mobile/screens/education_list_screen.dart';
 
 class LeftDrawer extends StatelessWidget {
   const LeftDrawer({super.key});
@@ -17,6 +18,18 @@ class LeftDrawer extends StatelessWidget {
     return Drawer(
       child: ListView(
         children: [
+          ListTile(
+            leading: const Icon(Icons.school_outlined),
+            title: const Text('View Education'),
+            onTap: () {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => const EducationListScreen(),
+                ),
+              );
+            },
+          ),
           const DrawerHeader(
             decoration: BoxDecoration(color: Color(0xFF93A9D1)),
             child: Column(
@@ -52,13 +65,27 @@ class LeftDrawer extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.school_outlined),
             title: const Text('Add Education'),
-            onTap: () {
-              Navigator.pushReplacement(
+            onTap: () async {
+              if (!await ensureLoggedIn(context)) return;
+              if (!context.mounted) return;
+
+              final created = await Navigator.push<bool>(
                 context,
-                MaterialPageRoute(
-                  builder: (context) => const EducationFormPage(),
+                MaterialPageRoute<bool>(
+                  builder: (_) => const EducationFormPage(),
                 ),
               );
+
+              if (!context.mounted) return;
+
+              if (created == true) {
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => const EducationListScreen(),
+                  ),
+                );
+              }
             },
           ),
           ListTile(

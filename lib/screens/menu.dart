@@ -17,6 +17,11 @@ class MyHomePage extends StatelessWidget {
       Icons.school_outlined,
       const Color(0xFFF7CAC9),
     ),
+    ItemHomepage(
+      'View Education',
+      Icons.school_outlined,
+      const Color(0xFFD0E4F5),
+    ),
     ItemHomepage("Logout", Icons.logout, const Color(0xFFB3CEE5)),
   ];
 

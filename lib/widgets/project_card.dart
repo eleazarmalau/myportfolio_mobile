@@ -6,6 +6,7 @@ import 'package:myportofolio_mobile/screens/projects_list_screen.dart';
 import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:myportofolio_mobile/widgets/auth_guard.dart';
 import 'package:provider/provider.dart';
+import 'package:myportofolio_mobile/screens/education_list_screen.dart';
 
 class ItemCard extends StatelessWidget {
   final ItemHomepage item;
@@ -41,7 +42,7 @@ class ItemCard extends StatelessWidget {
             return;
           }
 
-          if (item.name == "Add Project") {
+          if (item.name == "Add Project" || item.name == "Add Education") {
             if (!await ensureLoggedIn(context)) return;
             if (!context.mounted) return;
           }
@@ -59,18 +60,36 @@ class ItemCard extends StatelessWidget {
                 builder: (context) => const ProjectListScreen(),
               ),
             );
+          } else if (item.name == 'View Education') {
+            Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (_) => const EducationListScreen(),
+              ),
+            );
           } else if (item.name == "Add Project") {
             Navigator.push(
               context,
               MaterialPageRoute(builder: (context) => const ProjectFormPage()),
             );
           } else if (item.name == "Add Education") {
-            Navigator.push(
+            final created = await Navigator.push<bool>(
               context,
-              MaterialPageRoute(
-                builder: (context) => const EducationFormPage(),
+              MaterialPageRoute<bool>(
+                builder: (_) => const EducationFormPage(),
               ),
             );
+
+            if (!context.mounted) return;
+
+            if (created == true) {
+              Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => const EducationListScreen(),
+                ),
+              );
+            }
           }
         },
         child: Container(

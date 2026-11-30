@@ -2,7 +2,8 @@
 
 Aplikasi portofolio Flutter untuk PBP. Tutorial 09 menyediakan form Add Project;
 Assignment 8 menambahkan form **Add Education** dengan navigasi, validasi, dan
-dialog ringkasan. Data pada tugas ini hanya ditampilkan dalam dialog.
+dialog ringkasan. Assignment 9 mengembangkan fitur Education menjadi daftar,
+detail, dan penyimpanan melalui API backend dengan autentikasi token.
 
 ## Menjalankan proyek
 
@@ -31,6 +32,14 @@ lib/
     menu.dart
     project_form.dart
     education_form.dart
+    education_list_screen.dart
+    education_detail_screen.dart
+  models/
+    project.dart
+    education.dart
+  services/
+    api_client.dart
+    auth_state.dart
   widgets/
     left_drawer.dart
     project_card.dart
@@ -179,3 +188,121 @@ ponsel fisik yang belum tercatat.
 
 Riwayat prompt dan bantuan yang relevan dicatat di
 [log AI Assignment 8](docs/assignment-8-ai-log.md).
+
+## Assignment 9
+
+### Progres
+
+- [x] Menambahkan model `Education` dengan `json_serializable` dan pemetaan
+  `snake_case`. Field `id`, waktu pembuatan/perubahan, `starCount`, dan
+  `isStarred` dibaca dari respons tetapi tidak dikirim saat membuat data.
+- [x] Menambahkan `ApiClient.getEducations()` untuk mengambil daftar melalui
+  `GET /api/v1/education/`, serta `createEducation()` untuk mengirim JSON melalui
+  `POST /api/v1/education/` dengan header `Authorization: Token <token>`.
+  Pembuatan data mengharapkan respons `201` dan meneruskan kegagalan HTTP sebagai
+  `ApiException`.
+- [x] Menambahkan `EducationListScreen` dengan `FutureBuilder`; request awal
+  disimpan di `initState()`. Halaman menyediakan indikator loading, daftar kosong,
+  pesan error, tombol Retry, dan pull-to-refresh.
+- [x] Menambahkan `EducationDetailScreen` untuk menampilkan seluruh field model,
+  termasuk tahun selesai berstatus `Ongoing` jika kosong, metadata, dan thumbnail
+  dengan pesan pengganti ketika gambar gagal dimuat.
+- [x] Mengubah Save pada `EducationFormPage` dari dialog lokal menjadi pengiriman
+  data ke API. Validasi input tetap digunakan, teks dirapikan dengan `trim()`,
+  tahun dikonversi menjadi integer, dan tahun selesai yang kosong dikirim sebagai
+  `null`.
+- [x] Menghubungkan Add Education dengan `ensureLoggedIn()`. Field dan tombol Save
+  dinonaktifkan selama proses penyimpanan untuk mencegah pengiriman berulang.
+- [x] Menambahkan penanganan error penyimpanan: `400` untuk input tidak valid,
+  `401` untuk sesi kedaluwarsa, `403` untuk izin akses, serta pesan kegagalan
+  koneksi/status lainnya. `AuthState.clearSession()` menghapus token lokal pada
+  respons `401`, lalu aplikasi membuka alur login kembali.
+- [x] Menambahkan navigasi View Education melalui kartu Home dan drawer, serta
+  tombol tambah pada daftar. Setelah penyimpanan berhasil dan dialog ditutup,
+  form mengembalikan `true`; halaman daftar memuat ulang data, sedangkan akses
+  dari Home atau drawer membuka daftar Education.
+- [x] Meninjau perubahan kode dan memperbarui dokumentasi progres serta AI
+  Disclosure pada README.
+
+### AI Disclosure
+
+**Tool:** AI melalui percakapan ChatGPT pada tautan referensi. OpenAI Codex juga
+digunakan untuk meninjau perubahan lokal dan menyusun progres serta disclosure
+pada README. Isi percakapan referensi diperiksa melalui salinan chat yang
+diberikan pengguna.
+
+**Strategi prompt:** pengguna meminta panduan implementasi bertahap yang mengikuti
+struktur proyek dan arahan sebelumnya, melalui prompt:
+
+> oke berikan guide untuk implementasi kode yang harus gw bikin sekarang sesuai dengan panduan kamu
+
+AI merespons dengan panduan per file, potongan kode lengkap, perintah terminal,
+checkpoint, dan skenario pengujian untuk mengembangkan fitur Education dari form
+lokal menjadi fitur yang terhubung dengan API. Bantuan mencakup penulisan contoh
+kode yang menjadi acuan implementasi, bukan hanya penjelasan konsep.
+
+**Bagian yang dibantu AI:**
+
+- Model `Education` dengan serialisasi `snake_case`, nilai default, dan
+  pengecualian field server dari body POST, beserta perintah `build_runner`.
+- Method GET/POST Education pada `ApiClient`, header autentikasi token,
+  pemeriksaan respons `201`, dan `AuthState.clearSession()` untuk respons `401`.
+- Halaman daftar dengan `FutureBuilder`, loading, error/Retry, daftar kosong,
+  dan refresh; serta halaman detail yang menerima objek Education dari daftar.
+- Perubahan Save pada form: validasi, pembentukan model, pengiriman ke backend,
+  pencegahan submit berulang, penanganan error, dialog sukses, dan pengembalian
+  hasil navigasi untuk memperbarui daftar.
+- Navigasi Home/drawer dan pemeriksaan login sebelum Add Education melalui
+  kartu, drawer, maupun tombol tambah pada daftar.
+- Arahan menjalankan backend dan Flutter dengan `API_BASE_URL`, skenario uji
+  akses publik dan autentikasi, penyesuaian tes memakai provider dan `MockClient`,
+  serta pemeriksaan CI, artifact APK, dan kelengkapan README.
+
+**Penerapan dan evaluasi:** pada chat referensi, AI menyatakan belum mengubah file;
+responsnya berupa kode dan instruksi untuk dipasang serta diuji. Peninjauan
+repositori menemukan implementasi lokal yang mengikuti contoh model, API,
+halaman, form, dan navigasi tersebut. OpenAI Codex kemudian membandingkan
+perubahan dengan commit terakhir, membaca file baru, dan mendokumentasikan
+progresnya.
+
+**Batasan:** perintah analisis, tes, build, pengujian backend, dan pemeriksaan APK
+dalam chat merupakan langkah yang disarankan. Salinan chat tidak memuat hasil
+pelaksanaannya, dan sesi dokumentasi ini juga tidak menjalankannya. Rekomendasi
+menguji POST dengan akun superuser dan mengatur `ALLOWED_HOSTS` perlu dicocokkan
+dengan konfigurasi backend yang digunakan. Status pengujian Assignment 9 tetap
+mengikuti catatan verifikasi pada bagian Progres di atas.
+
+**Referensi percakapan:**
+[Percakapan AI Assignment 9](https://chatgpt.com/s/cx_6b0d76ad78d48191ab3ad3970e9aabb2).
+
+### Questions
+
+#### Why do we use @JsonSerializable(fieldRename: FieldRename.snake) and @JsonKey(includeToJson: false) instead of sending raw Map<String, dynamic> objects directly from widgets? Explain one bug this prevented or would prevent in your section’s model.
+
+@JsonSerializable(fieldRename: FieldRename.snake) akan menghasilkan fungsi fromJson() dan toJson() dengan nama field yang sesuai API Django. Serialisasi digunakan di model agar widget cukup menangani input dan tampilan, tanpa menysuun Map<String, dynamic> secara manual di setiap request. Ini mengurangi kesalahan penamaan dan duplikasi kode.
+
+Sementara @JsonKey(includeToJson: false) digunakan untuk field yg dibaca dari server tetapi tidak dikirim saat membuat data. Pada model Education, field mencakup id, createdAt, updatedAt, starCount, dan isStarred, karena nilainya dikelolah oleh backend
+
+Contoh bug yang dicegah dari pengimplementasian kedua hal tersebut adalah pengiriman key startYear alih-alih start_year. Kalau widget membuat map dengan nama yang salah, backend tidak menerima field wajib start_year dan dapat mengembalikan 400 Bad Request. Pemetaan otomatis memastikan nama key sesuai dengan format API. 
+
+#### Why should the Future passed to FutureBuilder be initialized in initState() instead of directly inside build(), and why should ApiClient throw an ApiException rather than returning null on a non-2xx HTTP response?
+
+Future untuk FutureBuilder sebaiknya dibuat di initState() dan disimpan dalam variabel state agar request awal hanya dimulai sekali selama objek State tersebut digunakan. Metode build() bisa dipanggil berkali-kali, misalnya setelah setState() atau perubahan tema. Jika getEducations() dipanggil langsung di dalam build(), setiap rebuild dapat membuat request baru, menyebabkan pemanggilan API berulang dan tampilan kembali ke kondisi loading. Pada EducationListScreen, _educationsFuture diinisialisasi di initState() dan diganti ketika pengguna melakukan refresh, retry, atau selesai menambahkan data.
+
+ApiClient perlu melempar ApiException ketika menerima respons HTTP non-2xx karena request tersebut gagal dan exception membawa informasi seperti status HTTP dan isi respons sehingga pemanggil dapat menentukan penanganan yang sesuai. 
+
+Jika kegagalan hanya dikembalikan sebagai null, Future dianggap selesai tanpa error sehingga snapshot.hasError pada FutureBuilder tidak menjadi true. Akibatnya, kegagalan server bisa keliru ditampilkan sebagai daftar kosong. Dengan ApiException, halaman daftar dapat menampilkan pesan error dan tombol Retry, sedangkan form dapat menangani kegagalan tanpa menampilkan dialog sukses.
+
+#### Compare Django’s SessionAuthentication (from Tutorial 04/07) with DRF’s TokenAuthentication (from Tutorial 10). Why does myportfolio_mobile use TokenAuthentication while keeping SessionAuthentication enabled on the Django backend?
+
+SessionAuthentication mengenali pengguna melalui sesui yang disimpan di server dan cookie sesi yang dikirim browser. Untuk request yang mengubah data, autentikasi sesi juga memerlukan perlindungan CSRF. Sementara itu, TokenAuthentication mengenali pengguna melalui token yang dikirim secara eksplisit pada header Authorization: Token <token> di setiap request.
+
+myportfolio_mobile menggunakan TokenAuthentication karena aplikasi Flutter dapat menyimpan token setelah login dan mengirimkannya ketika mengakses endpoint yang membutuhkan autentikasi, tanpa mengelola cookie sesi dan token CSRF. SessionAuthentication tetap diaktifkan pada backend agar klien web yang menggunakan sesi Django masih dapat mengakses API. Dengan demikian, backend yang sama mendukung kebutuhan aplikasi mobile dan web.
+
+#### Explain the roles of the build (very_good_workflows) and build_apk jobs in your .github/workflows/main.yaml pipeline (including what checks very_good_workflows runs under the hood). Why are *.g.dart files gitignored even though CI needs them to analyze and build the app?
+
+Job build pada main.yml bertugas memeriksa kode menggunakan very_good_workflows. Di dalamnya, workflow memasang dependency, menjalankan generator melalui konfigurasi setup, memeriksa format kode dengan dart format, menjalankan flutter analyze, serta menjalankan tes dan menghitung coverage. Pada proyek ini min_coverage: 0 berarti tidak ada persentase minimum coverage yang diwajibkan, tetapi tes tetap harus lolos.
+
+Job build_apk bertugas membuat APK Android versi release. Karena memeliki needs: build, job ini baru berjalan setelah pemeriksaan pada build berhasil. Job tersebut memasang depndency, menghasilkan kode, lalu menjalankan build dengan API_BASE_URL jika tersedia. APK yang dihasilkan diunggah sebagai artifact app-release-apk agar bisa diunduh dan dipasang.
+
+File *.g.dart masuk .gitignore karena merupakan hasil generator yang dapat dibuat ulang dari model, sehingga tidak perlu disimpan di Git dan bisa mengurangi konflik pada kode hasil generate. Walaupun CI membutuhkannya, kedua job sudah menjalankan dart run build_runner build --delete-conflicting-outputs sebelum pemeriksaan atau build. Generator dijalankan di kedua job karena masing-masing menggunakan lingkungan kerja yang terpisah.
